@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { FileCode2, FilePlus2, Folder, FolderPlus, Pencil, Trash2 } from 'lucide-react'
+import NodeModules from './NodeModules'
 import { ENTRY, checkName } from './project'
 
 const nameOf = (path) => path.split('/').pop()
@@ -46,7 +47,10 @@ function NameInput({ kind, start = '', siblings, onSave, onCancel }) {
   )
 }
 
-export default function FileList({ files, folders, active, onOpen, onCreateFile, onCreateFolder, onRenameFile, onRenameFolder, onDeleteFile, onDeleteFolder }) {
+export default function FileList({
+  files, folders, active, onOpen, onCreateFile, onCreateFolder, onRenameFile, onRenameFolder, onDeleteFile, onDeleteFolder,
+  fullView, onChangeView, projectFiles, installed, onView,
+}) {
   // What's being typed: { action: 'new-file', folder }, { action: 'new-folder' },
   // { action: 'rename-file', path } or { action: 'rename-folder', folder }
   const [editing, setEditing] = useState({})
@@ -101,7 +105,7 @@ export default function FileList({ files, folders, active, onOpen, onCreateFile,
       <>
         {editing.action === 'new-file' &&
           editing.folder === folder &&
-          nameInput('file', '', pathsIn(folder).map(nameOf), (name) => onCreateFile(join(folder, name)))}
+          nameInput('file', '', [...pathsIn(folder).map(nameOf), ...(folder ? [] : ['package.json'])], (name) => onCreateFile(join(folder, name)))}
         {pathsIn(folder).map(renderFile)}
       </>
     )
@@ -111,7 +115,7 @@ export default function FileList({ files, folders, active, onOpen, onCreateFile,
     return (
       <div key={folder} className="mt-2">
         {editing.action === 'rename-folder' && editing.folder === folder ? (
-          nameInput('folder', folder, folders, (newName) => onRenameFolder(folder, newName))
+          nameInput('folder', folder, [...folders, 'node_modules'], (newName) => onRenameFolder(folder, newName))
         ) : (
           <div className="flex items-center">
             <p className="flex min-w-0 flex-1 items-center gap-2 px-2 py-1">
@@ -129,16 +133,41 @@ export default function FileList({ files, folders, active, onOpen, onCreateFile,
   }
 
   return (
-    <nav className="w-60 shrink-0 overflow-auto bg-base-200 p-3">
+    <nav className="h-full overflow-auto bg-base-200 p-3">
       <div className="mb-2 flex items-center">
         <h2 className="flex-1 font-bold">Files</h2>
         <IconButton label="New file" icon={FilePlus2} onClick={() => setEditing({ action: 'new-file', folder: '' })} />
         <IconButton label="New folder" icon={FolderPlus} onClick={() => setEditing({ action: 'new-folder' })} />
       </div>
 
-      {editing.action === 'new-folder' && nameInput('folder', '', folders, onCreateFolder)}
+      <div className="join mb-2 flex">
+        <button className={`btn btn-xs join-item flex-1 ${fullView ? '' : 'btn-neutral'}`} aria-pressed={!fullView} onClick={() => onChangeView(false)}>
+          Simple
+        </button>
+        <button className={`btn btn-xs join-item flex-1 ${fullView ? 'btn-neutral' : ''}`} aria-pressed={fullView} onClick={() => onChangeView(true)}>
+          Under the hood
+        </button>
+      </div>
+
+      {editing.action === 'new-folder' && nameInput('folder', '', [...folders, 'node_modules'], onCreateFolder)}
       {renderFilesIn('')}
       {[...folders].sort().map(renderFolder)}
+
+      {fullView && (
+        <div className="mt-2 border-t border-base-300 pt-2">
+          {Object.keys(projectFiles).map((path) => (
+            <button
+              key={path}
+              className={`flex w-full cursor-pointer items-center gap-2 rounded px-2 py-1 text-left ${path === active ? 'bg-base-300 font-bold' : ''}`}
+              onClick={() => onView(path)}
+            >
+              <FileCode2 size={16} className="shrink-0" />
+              <span className="truncate">{path}</span>
+            </button>
+          ))}
+          <NodeModules installed={installed} active={active} onView={onView} />
+        </div>
+      )}
     </nav>
   )
 }

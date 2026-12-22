@@ -26,13 +26,14 @@ for (const defaults of [javascriptDefaults, typescriptDefaults]) {
 
 const uriFor = (path) => monaco.Uri.parse(`file:///${path}`)
 
-export default function Editor({ path, files, onChange, jumpTo }) {
+export default function Editor({ path, files, onChange, jumpTo, readOnly }) {
   const box = useRef(null)
   const editor = useRef(null)
   const positions = useRef({}) // where the cursor was in each file
 
-  const handleTyping = useEffectEvent(() => onChange(path, editor.current.getValue()))
-
+  const handleTyping = useEffectEvent(() => {
+    if (!readOnly) onChange(path, editor.current.getValue())
+  })
   // Each file gets its own Monaco "model", so each file has its own undo history.
   const getModel = useEffectEvent(
     (file) => monaco.editor.getModel(uriFor(file)) ?? monaco.editor.createModel(files[file], undefined, uriFor(file))
@@ -68,6 +69,16 @@ export default function Editor({ path, files, onChange, jumpTo }) {
     }
   }, [path])
 
+
+  useEffect(() => {
+    editor.current.updateOptions({ readOnly })
+  }, [readOnly])
+
+  // package.json can change while it's open, when a package is added or removed.
+  useEffect(() => {
+    const model = editor.current.getModel()
+    if (readOnly && model.getValue() !== files[path]) model.setValue(files[path])
+  }, [readOnly, files, path])
     // Move to a line when a student clicks an error.
     useEffect(() => {
         if (!jumpTo) return

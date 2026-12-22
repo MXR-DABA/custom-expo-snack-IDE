@@ -37,7 +37,7 @@ export default function Phone({ snack }) {
   }
 
   return (
-    <aside className="flex w-88 shrink-0 flex-col gap-3 bg-base-200 p-3">
+    <aside className="flex h-full flex-col gap-3 bg-base-200 p-3">
       <div className="flex items-center justify-between">
         <div className="join">
           <button className={`btn btn-sm join-item ${tab === 'preview' ? 'btn-neutral' : ''}`} aria-pressed={tab === 'preview'} onClick={() => setTab('preview')}>

@@ -76,11 +76,11 @@ export function loadProject() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (saved?.files?.[ENTRY] !== undefined && Array.isArray(saved.folders))
-      return saved;
+      return { packages: {}, ...saved };
   } catch {
     // Nothing usable is saved, so use the starter project.
   }
-  return { files: STARTER_FILES, folders: STARTER_FOLDERS };
+  return { files: STARTER_FILES, folders: STARTER_FOLDERS, packages: {} };
 }
 
 export function saveProject(project) {
@@ -89,4 +89,35 @@ export function saveProject(project) {
   } catch {
     // This browser is blocking storage. The app still works until it's closed.
   }
+}
+
+// The files a real Expo project has besides the student's own. We build them from what's
+// installed, so students can see them. They can't be edited.
+export function makeProjectFiles(files, installed) {
+  const packageJson = {
+    name: "my-app",
+    version: "1.0.0",
+    main: "index.js",
+    scripts: {
+      start: "expo start",
+      android: "expo start --android",
+      ios: "expo start --ios",
+      web: "expo start --web",
+    },
+    dependencies: Object.fromEntries(Object.entries(installed).sort()),
+  };
+  const projectFiles = {
+    "index.js": `import { registerRootComponent } from 'expo';
+  
+  import App from './App';
+  
+  // This is where the app starts. It tells the phone to show App.
+  registerRootComponent(App);
+  `,
+    "package.json": JSON.stringify(packageJson, null, 2) + "\n",
+  };
+  // If the student made their own index.js, show theirs instead.
+  return Object.fromEntries(
+    Object.entries(projectFiles).filter(([path]) => !(path in files))
+  );
 }

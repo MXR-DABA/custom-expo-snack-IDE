@@ -26,7 +26,7 @@ export default function Console({ logs, error, files, onClear, onShowError }) {
   const errorFile = error?.fileName?.replace(/^.*?:\/{2,3}/, '')
 
   return (
-    <section aria-label="Console" className="flex h-44 shrink-0 flex-col border-t border-base-300">
+    <section aria-label="Console" className="flex h-full flex-col">
       <div className="flex items-center justify-between bg-base-200 px-3 py-1">
         <h2 className="font-bold">Console</h2>
         <button className="btn btn-ghost btn-xs" onClick={onClear}>Clear</button>
@@ -44,7 +44,9 @@ export default function Console({ logs, error, files, onClear, onShowError }) {
 
         {error && (
           <div ref={errorBox} role="alert" className="rounded border-2 border-red-700 p-2 dark:border-red-300">
-            <pre className={`font-bold whitespace-pre-wrap ${RED}`}>{summary}</pre>
+            <pre className={`font-bold whitespace-pre-wrap ${RED}`}>            {summary.startsWith('Unable to resolve module') && (
+              <p className="font-sans">Check the spelling. If it's an npm package, add it under Packages.</p>
+            )}</pre>
             {error.lineNumber && files[errorFile] !== undefined && (
               <button
                 className="link font-sans font-bold"
