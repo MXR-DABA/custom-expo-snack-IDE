@@ -1,4 +1,4 @@
-import { STORAGE_KEY } from '@/config/env'
+import { STORAGE_KEY } from "@/config/env";
 
 // App.js is where every project starts, so it can't be renamed or deleted.
 export const ENTRY = "App.js";
@@ -112,11 +112,21 @@ export function clearDraft() {
 export const hasDraft = () =>
   JSON.stringify(loadProject().files) !== JSON.stringify(STARTER_FILES);
 
+// npm names can only use lowercase letters, numbers and dashes, so "Ada's Cool App" becomes "adas-cool-app".
+function toPackageName(title) {
+  const name = title
+    .toLowerCase()
+    .replace(/['’]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+  return name || "my-app";
+}
+
 // The files a real Expo project has besides the student's own. We build them from what's
 // installed, so students can see them. They can't be edited.
-export function makeProjectFiles(files, installed) {
+export function makeProjectFiles(files, installed, title) {
   const packageJson = {
-    name: "my-app",
+    name: toPackageName(title),
     version: "1.0.0",
     main: "index.js",
     scripts: {

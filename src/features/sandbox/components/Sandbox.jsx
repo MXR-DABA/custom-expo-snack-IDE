@@ -80,8 +80,8 @@ export default function Sandbox({ user, project, start }) {
   const codeRows = useDefaultLayout({ id: 'sandbox-code', panelIds: ['editor', 'console'] })
 
   const { installed } = snack
-  const projectFiles = useMemo(() => makeProjectFiles(files, installed), [files, installed])
-
+  const projectFiles = useMemo(() => makeProjectFiles(files, installed, cleanTitle), [files, installed, cleanTitle])
+  
   // What the editor shows: the student's file, or a read-only one.
   const openPath = viewing?.path ?? active
   const readOnly = Boolean(viewing) || !canEdit
