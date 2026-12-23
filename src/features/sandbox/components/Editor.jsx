@@ -24,6 +24,44 @@ for (const defaults of [javascriptDefaults, typescriptDefaults]) {
   defaults.setDiagnosticsOptions({ noSemanticValidation: true, noSuggestionDiagnostics: true })
 }
 
+// Any CSS color, as the #rrggbb that Monaco needs.
+function cssColor(name) {
+  const paint = document.createElement('canvas').getContext('2d')
+  paint.fillStyle = getComputedStyle(document.documentElement).getPropertyValue(name)
+  return paint.fillStyle
+}
+
+const DARK = window.matchMedia('(prefers-color-scheme: dark)')
+
+// Gives the editor the same colors as the rest of the app. They're all in index.css.
+function matchTheme() {
+  const text = (token, color, fontStyle) => ({ token, foreground: cssColor(color).slice(1), fontStyle })
+  monaco.editor.defineTheme('sandbox', {
+    base: DARK.matches ? 'vs-dark' : 'vs',
+    inherit: true,
+    rules: [
+      text('', '--color-base-content'),
+      text('keyword', '--code-keyword'),
+      text('string', '--code-string'),
+      text('number', '--code-string'),
+      text('type.identifier', '--code-name'),
+      text('comment', '--code-comment', 'italic'),
+      text('string.key.json', '--code-name'),
+      text('string.value.json', '--code-string'),
+    ],
+    colors: {
+      'editor.background': cssColor('--color-base-100'),
+      'editor.foreground': cssColor('--color-base-content'),
+      'editor.lineHighlightBorder': cssColor('--color-base-300'),
+      'editor.selectionBackground': cssColor('--tint'),
+      'editorCursor.foreground': cssColor('--color-primary'),
+      'editorLineNumber.foreground': cssColor('--muted'),
+      'editorLineNumber.activeForeground': cssColor('--color-base-content'),
+    },
+  })
+  monaco.editor.setTheme('sandbox')
+}
+
 const uriFor = (path) => monaco.Uri.parse(`file:///${path}`)
 
 export default function Editor({ path, files, onChange, jumpTo, readOnly }) {
@@ -41,10 +79,15 @@ export default function Editor({ path, files, onChange, jumpTo, readOnly }) {
 
   // Create the editor once.
   useEffect(() => {
+    matchTheme()
+    DARK.addEventListener('change', matchTheme)
     editor.current = monaco.editor.create(box.current, {
       model: null,
       automaticLayout: true,
+      fontFamily: '"Geist Mono Variable", monospace',
       fontSize: 15,
+      lineHeight: 1.7,
+      padding: { top: 12 },
       tabSize: 2,
       wordWrap: 'on',
       minimap: { enabled: false },
@@ -52,7 +95,10 @@ export default function Editor({ path, files, onChange, jumpTo, readOnly }) {
       fixedOverflowWidgets: true,
     })
     editor.current.onDidChangeModelContent(() => handleTyping())
+    // Measure the letters again once the font arrives, so the cursor lines up.
+    document.fonts.load('15px "Geist Mono Variable"').then(() => monaco.editor.remeasureFonts())
     return () => {
+      DARK.removeEventListener('change', matchTheme)
       editor.current.dispose()
       monaco.editor.getModels().forEach((model) => model.dispose())
     }

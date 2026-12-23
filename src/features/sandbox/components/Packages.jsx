@@ -47,7 +47,7 @@ export default function Packages({ packages, status, bestVersions, canEdit, onAd
     return (
       <li key={name}>
         <button
-          className="w-full cursor-pointer rounded px-2 py-1 text-left hover:bg-base-300 disabled:cursor-default"
+          className="w-full cursor-pointer rounded px-2 py-1 text-left hover:bg-tint disabled:cursor-default"
           disabled={included || added}
           onClick={() => {
             onAdd(name, bestVersions?.[name] ?? version)
@@ -85,12 +85,12 @@ export default function Packages({ packages, status, bestVersions, canEdit, onAd
   }
 
   return (
-    <section aria-label="Packages" className="flex h-full flex-col gap-2 bg-base-200 p-3">
+    <section aria-label="Packages" className="flex h-full flex-col gap-2 bg-base-100 p-3">
       <h2 className="font-bold">Packages</h2>
       {canEdit && (
         <input
           type="search"
-          className="input input-sm w-full shrink-0"
+          className="input w-full shrink-0 border-muted"
           aria-label="Search npm packages"
           placeholder="Search npm"
           spellCheck={false}

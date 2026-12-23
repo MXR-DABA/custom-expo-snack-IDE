@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { RotateCw } from 'lucide-react'
+import Tabs from '@/components/Tabs'
 import QRPanel from './QRPanel'
 
 // The phone is drawn at full size, then shrunk to fit. The app inside still sees 390 x 844.
@@ -31,22 +32,15 @@ export default function Phone({ snack }) {
     [previewRef]
   )
 
-  function showQR() {
-    setTab('qr')
-    goOnline() // real phones connect through Expo, so only do this when someone asks
+  function changeTab(newTab) {
+    setTab(newTab)
+    if (newTab === 'qr') goOnline() // real phones connect through Expo, so only do this when someone asks
   }
 
   return (
-    <aside className="flex h-full flex-col gap-3 bg-base-200 p-3">
+    <aside className="flex h-full flex-col gap-3 bg-base-100 p-3">
       <div className="flex items-center justify-between">
-        <div className="join">
-          <button className={`btn btn-sm join-item ${tab === 'preview' ? 'btn-neutral' : ''}`} aria-pressed={tab === 'preview'} onClick={() => setTab('preview')}>
-            Preview
-          </button>
-          <button className={`btn btn-sm join-item ${tab === 'qr' ? 'btn-neutral' : ''}`} aria-pressed={tab === 'qr'} onClick={showQR}>
-            My phone
-          </button>
-        </div>
+        <Tabs options={{ preview: 'Preview', qr: 'My phone' }} value={tab} onChange={changeTab} />
         <button className="btn btn-ghost btn-sm" onClick={restart}>
           <RotateCw size={16} /> Restart
         </button>
@@ -58,7 +52,7 @@ export default function Phone({ snack }) {
       <div ref={box} className={tab === 'preview' ? 'flex min-h-0 flex-1 justify-center overflow-hidden' : 'hidden'}>
         <div style={{ width: (WIDTH + BORDER * 2) * scale }}>
           <div
-            className="relative origin-top-left overflow-hidden border-black bg-white"
+            className="relative origin-top-left overflow-hidden border-[#15171b] bg-white outline-2 outline-base-300"
             style={{
               boxSizing: 'content-box',
               width: WIDTH,

@@ -39,13 +39,13 @@ export default function ShareDialog({ id, isShared, onChange, onClose }) {
       <div className="modal-box space-y-4">
         <h2 className="text-lg font-bold">Share project</h2>
         <label className="flex cursor-pointer items-center gap-3">
-          <input type="checkbox" className="toggle" checked={isShared} disabled={busy} onChange={toggle} />
+          <input type="checkbox" className="toggle toggle-primary" checked={isShared} disabled={busy} onChange={toggle} />
           Anyone with the link can view and fork it
         </label>
         {isShared ? (
           <div className="flex gap-2">
-            <input ref={link} readOnly className="input flex-1" aria-label="Share link" value={projectURL(id)} />
-            <button className="btn btn-neutral" onClick={copy}>Copy</button>
+            <input ref={link} readOnly className="input flex-1 border-muted" aria-label="Share link" value={projectURL(id)} />
+            <button className="btn btn-primary" onClick={copy}>Copy</button>
           </div>
         ) : (
           <p>Right now, only you can open this project.</p>

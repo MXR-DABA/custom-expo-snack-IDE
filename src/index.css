@@ -1,6 +1,104 @@
 @import "tailwindcss";
-@plugin "daisyui";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+@plugin "daisyui" {
+  themes: false;
+}
+
+/* Every color in the app is set here, including the code editor's.
+   For now the computer's own setting picks light or dark. */
+@plugin "daisyui/theme" {
+  name: "neutral-light";
+  default: true;
+  color-scheme: light;
+  --color-base-100: #ffffff;
+  --color-base-200: #f4f5f7;
+  --color-base-300: #dce0e6;
+  --color-base-content: #1b1f27;
+  --color-primary: #0a6a8a;
+  --color-primary-content: #ffffff;
+  --color-secondary: #83399f;
+  --color-secondary-content: #ffffff;
+  --color-accent: #0a6a8a;
+  --color-accent-content: #ffffff;
+  --color-neutral: #1b1f27;
+  --color-neutral-content: #ffffff;
+  --color-info: #0a6a8a;
+  --color-info-content: #ffffff;
+  --color-success: #1e6b3a;
+  --color-success-content: #ffffff;
+  --color-warning: #8a5200;
+  --color-warning-content: #ffffff;
+  --color-error: #b42318;
+  --color-error-content: #ffffff;
+  --radius-selector: 1rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+  --muted: #565d6b;
+  --tint: #e1eff4;
+  --code-keyword: #83399f;
+  --code-string: #1e6b3a;
+  --code-name: #0a6a8a;
+  --code-comment: #626a78;
+}
+
+@plugin "daisyui/theme" {
+  name: "neutral-dark";
+  prefersdark: true;
+  color-scheme: dark;
+  --color-base-100: #1a1f27;
+  --color-base-200: #12151b;
+  --color-base-300: #313844;
+  --color-base-content: #e8ebf0;
+  --color-primary: #74c8e6;
+  --color-primary-content: #06222c;
+  --color-secondary: #d3a4f0;
+  --color-secondary-content: #2a1038;
+  --color-accent: #74c8e6;
+  --color-accent-content: #06222c;
+  --color-neutral: #e8ebf0;
+  --color-neutral-content: #1a1f27;
+  --color-info: #74c8e6;
+  --color-info-content: #06222c;
+  --color-success: #9ad6a0;
+  --color-success-content: #0c2a12;
+  --color-warning: #f0c674;
+  --color-warning-content: #2e2000;
+  --color-error: #ffa198;
+  --color-error-content: #3b0a06;
+  --radius-selector: 1rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+  --muted: #a6afbd;
+  --tint: #21384a;
+  --code-keyword: #d3a4f0;
+  --code-string: #9ad6a0;
+  --code-name: #7ccbe5;
+  --code-comment: #9ba4b3;
+}
+
+@theme inline {
+  --font-sans: "Geist Variable", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --color-muted: var(--muted);
+  --color-tint: var(--tint);
+}
 
 html, body, #root {
   height: 100%;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
 }

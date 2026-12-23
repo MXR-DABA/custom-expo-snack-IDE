@@ -2,7 +2,8 @@ import { Suspense, lazy, useEffect, useState } from 'react'
 import { Dashboard } from '@/features/dashboard'
 import { loadProject, openProject } from '@/features/projects'
 import { goHome } from '@/utils/navigation'
-import { returnAfterSignIn } from '@/features/auth'
+import { ProfileMenu, returnAfterSignIn } from '@/features/auth'
+import TopBar from '@/components/TopBar'
 import { supabase } from '@/lib/supabase'
 
 const Sandbox = lazy(() => import('@/features/sandbox')) // the editor is big, so load it only when it's needed
@@ -39,10 +40,16 @@ export default function App() {
     if (project === undefined) return <Message>Loading…</Message>
     if (project === null)
       return (
-        <div className="grid h-full place-content-center gap-4 p-6 text-center">
-          <h1 className="text-xl font-bold">This project isn't available</h1>
-          <p>It may have been deleted, or its owner hasn't shared it.{!user && ' If it’s yours, sign in first.'}</p>
-          <button className="btn btn-neutral justify-self-center" onClick={goHome}>Go home</button>
+        <div className="flex h-full flex-col bg-base-200">
+          <TopBar onHome={goHome}>
+            <div className="flex-1" />
+            <ProfileMenu user={user} />
+          </TopBar>
+          <main className="grid flex-1 place-content-center gap-4 p-6 text-center">
+            <h1 className="text-2xl font-bold">This project isn't available</h1>
+            <p>It may have been deleted, or its owner hasn't shared it.{!user && ' If it’s yours, sign in first.'}</p>
+            <button className="btn btn-primary justify-self-center" onClick={goHome}>Go home</button>
+          </main>
         </div>
       )
   }

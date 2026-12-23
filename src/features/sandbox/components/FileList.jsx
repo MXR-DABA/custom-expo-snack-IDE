@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { FileCode2, FilePlus2, Folder, FolderPlus, Pencil, Trash2 } from 'lucide-react'
+import Tabs from '@/components/Tabs'
 import NodeModules from './NodeModules'
 import { ENTRY, checkName } from '@/features/projects'
 
@@ -81,9 +82,9 @@ export default function FileList({
       return nameInput('file', name, pathsIn(folder).map(nameOf), (newName) => onRenameFile(path, join(folder, newName)))
 
     return (
-      <div key={path} className={`flex items-center rounded ${path === active ? 'bg-base-300 font-bold' : ''}`}>
+      <div key={path} className={`flex items-center rounded-field ${path === active ? 'bg-tint font-semibold' : 'hover:bg-base-200'}`}>
         <button
-          className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 px-2 py-1 text-left"
+          className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 px-2 py-2 text-left"
           onClick={() => onOpen(path)}
         >
           <FileCode2 size={16} className="shrink-0" />
@@ -117,7 +118,7 @@ export default function FileList({
           nameInput('folder', folder, [...folders, 'node_modules'], (newName) => onRenameFolder(folder, newName))
         ) : (
           <div className="flex items-center">
-            <p className="flex min-w-0 flex-1 items-center gap-2 px-2 py-1">
+            <p className="flex min-w-0 flex-1 items-center gap-2 px-2 py-2">
               <Folder size={16} className="shrink-0" />
               <span className="truncate">{folder}</span>
             </p>
@@ -136,7 +137,7 @@ export default function FileList({
   }
 
   return (
-    <nav className="h-full overflow-auto bg-base-200 p-3">
+    <nav className="h-full overflow-auto bg-base-100 p-3">
       <div className="mb-2 flex items-center">
         <h2 className="flex-1 font-bold">Files</h2>
         {canEdit && (
@@ -147,13 +148,8 @@ export default function FileList({
         )}
       </div>
 
-      <div className="join mb-2 flex">
-        <button className={`btn btn-xs join-item flex-1 ${fullView ? '' : 'btn-neutral'}`} aria-pressed={!fullView} onClick={() => onChangeView(false)}>
-          Simple
-        </button>
-        <button className={`btn btn-xs join-item flex-1 ${fullView ? 'btn-neutral' : ''}`} aria-pressed={fullView} onClick={() => onChangeView(true)}>
-          Under the hood
-        </button>
+      <div className="mb-3">
+        <Tabs options={{ simple: 'Simple', full: 'Under the hood' }} value={fullView ? 'full' : 'simple'} onChange={(view) => onChangeView(view === 'full')} />
       </div>
 
       {editing.action === 'new-folder' && nameInput('folder', '', [...folders, 'node_modules'], onCreateFolder)}
@@ -165,7 +161,7 @@ export default function FileList({
           {Object.keys(projectFiles).map((path) => (
             <button
               key={path}
-              className={`flex w-full cursor-pointer items-center gap-2 rounded px-2 py-1 text-left ${path === active ? 'bg-base-300 font-bold' : ''}`}
+              className={`flex w-full cursor-pointer items-center gap-2 rounded-field px-2 py-2 text-left ${path === active ? 'bg-tint font-semibold' : 'hover:bg-base-200'}`}
               onClick={() => onView(path)}
             >
               <FileCode2 size={16} className="shrink-0" />

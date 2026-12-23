@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
+import { GitFork, PanelLeft, Share2 } from 'lucide-react'
 import { Group, Panel, Separator, useDefaultLayout } from 'react-resizable-panels'
+import Menu from '@/components/Menu'
+import TopBar from '@/components/TopBar'
 import Console from './Console'
 import Editor from './Editor'
 import FileList from './FileList'
@@ -7,7 +10,7 @@ import Packages from './Packages'
 import Phone from './Phone'
 import { ShareDialog, ENTRY, STARTER_FILES, STARTER_FOLDERS, clearDraft, makeProjectFiles, saveProject, createProject, forkProject, useAutosave } from '@/features/projects'
 import { goHome, goToProject, projectURL } from '@/utils/navigation'
-import { signIn } from '@/features/auth'
+import { ProfileMenu, signIn, signOut } from '@/features/auth'
 import { supabase } from '@/lib/supabase'
 import { useSaved } from '@/hooks/useSaved'
 import { useSnack } from '../hooks/useSnack'
@@ -16,7 +19,7 @@ import { useSnack } from '../hooks/useSnack'
 function Border({ vertical }) {
   return (
     <Separator
-      className={`bg-base-300 transition-colors data-[separator=active]:bg-blue-600 data-[separator=hover]:bg-blue-600 ${vertical ? 'w-1' : 'h-1'}`}
+      className={`bg-base-300 transition-colors data-[separator=active]:bg-primary data-[separator=hover]:bg-primary ${vertical ? 'w-px' : 'h-px'}`}
     />
   )
 }
@@ -52,25 +55,26 @@ export default function Sandbox({ user, project, start }) {
   const [fullView, setFullView] = useSaved('sandbox-full-view', false)
   const [isShared, setIsShared] = useState(Boolean(project?.isShared))
   const [sharing, setSharing] = useState(false) // is the share box open?
-  const [leaving, setLeaving] = useState(false)
+  const [leaving, setLeaving] = useState(null) // 'home' or 'sign-out', once everything is saved
   const [working, setWorking] = useState(false)
   const [problem, setProblem] = useState(null)
   const snack = useSnack(files, packages)
 
   const content = useMemo(() => ({ files, folders, packages }), [files, folders, packages])
   const cleanTitle = title.trim() || 'Untitled'
-  const saveStatus = useAutosave(project, cleanTitle, content, leaving)
+  const saveStatus = useAutosave(project, cleanTitle, content, Boolean(leaving))
   const [statusColor, statusText] = STATUS[!project ? 'browser' : project.isOwner ? saveStatus : 'viewing']
 
   useEffect(() => {
     document.title = `${cleanTitle} · React Native Sandbox`
   }, [cleanTitle])
 
-  // "My projects" waits for the last save before leaving.
+  // Going home and signing out both wait for the last save.
   useEffect(() => {
     if (!leaving || saveStatus === 'saving') return
-    goHome()
-    setLeaving(false) // in case they choose to stay
+    if (leaving === 'home') goHome()
+    else if (saveStatus === 'saved' || window.confirm("Your last changes aren't saved. Sign out anyway?")) signOut()
+    setLeaving(null) // in case they choose to stay
   }, [leaving, saveStatus])
 
   // Remember where the borders were dragged, separately for each set of open panels.
@@ -206,46 +210,46 @@ export default function Sandbox({ user, project, start }) {
 
   return (
     <div className="flex h-full flex-col">
-      <header className="flex items-center gap-2 border-b border-base-300 p-3">
-        {supabase && (
-          <button className="btn btn-sm" onClick={() => setLeaving(true)}>
-            {user ? '🏠 My projects' : '🏠 Home'}
-          </button>
-        )}
+      <TopBar onHome={() => setLeaving('home')}>
         <input
-          className="input input-ghost input-sm w-56 min-w-24 text-lg font-bold"
+          className="input input-ghost field-sizing-content w-auto max-w-72 min-w-24 text-lg font-semibold"
           aria-label="Project name"
           maxLength={80}
           readOnly={!canEdit}
           value={title}
           onChange={(event) => setTitle(event.target.value)}
         />
-        <div className="min-w-0 flex-1 truncate text-sm">
-          <span role="status" className={problem ? RED : statusColor}>{problem ? `❌ ${problem}` : statusText}</span>
+        <div className="min-w-48 flex-1 truncate">
+          <span role="status" className={`font-medium ${problem ? RED : statusColor}`}>{problem ? `❌ ${problem}` : statusText}</span>
           {project && !project.isOwner && <span> · by {project.owner}</span>}
           {project?.forkedFrom && (
-            <span> · 🍴 from <a className="link" href={projectURL(project.forkedFrom.id)}>{project.forkedFrom.title}</a> by {project.forkedFrom.owner}</span>
+            <span> · Forked from <a className="link" href={projectURL(project.forkedFrom.id)}>{project.forkedFrom.title}</a> by {project.forkedFrom.owner}</span>
           )}
         </div>
-        <button className={`btn btn-sm ${showFiles ? 'btn-neutral' : ''}`} aria-pressed={showFiles} onClick={() => setShowFiles(!showFiles)}>
-          📁 Files
-        </button>
-        <button className={`btn btn-sm ${showPackages ? 'btn-neutral' : ''}`} aria-pressed={showPackages} onClick={() => setShowPackages(!showPackages)}>
-          📦 Packages
-        </button>
-        {canEdit && <button className="btn btn-sm" onClick={startOver}>Start over</button>}
-        {project?.isOwner && <button className="btn btn-primary btn-sm" onClick={() => setSharing(true)}>🔗 Share</button>}
+        {canEdit && <button className="btn btn-ghost" onClick={startOver}>Start over</button>}
+        <Menu className="btn border-muted bg-base-100" button={<><PanelLeft size={18} aria-hidden="true" /> Panels</>}>
+          <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-field px-3 hover:bg-tint">
+            <input type="checkbox" className="checkbox checkbox-primary checkbox-sm" checked={showFiles} onChange={() => setShowFiles(!showFiles)} />
+            Files
+          </label>
+          <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-field px-3 hover:bg-tint">
+            <input type="checkbox" className="checkbox checkbox-primary checkbox-sm" checked={showPackages} onChange={() => setShowPackages(!showPackages)} />
+            Packages
+          </label>
+        </Menu>
+        {project?.isOwner && <button className="btn btn-primary" onClick={() => setSharing(true)}><Share2 size={18} aria-hidden="true" /> Share</button>}
         {project && !project.isOwner && (
-          <button className="btn btn-primary btn-sm" disabled={working} onClick={user ? fork : signInHere}>
-            {user ? '🍴 Fork' : 'Sign in to fork'}
+          <button className="btn btn-primary" disabled={working} onClick={user ? fork : signInHere}>
+            <GitFork size={18} aria-hidden="true" /> {user ? 'Fork' : 'Sign in to fork'}
           </button>
         )}
         {supabase && !project && (
-          <button className="btn btn-primary btn-sm" disabled={working} onClick={user ? saveToAccount : signInHere}>
+          <button className="btn btn-primary" disabled={working} onClick={user ? saveToAccount : signInHere}>
             {user ? 'Save to my projects' : 'Sign in to save'}
           </button>
         )}
-      </header>
+        {supabase && <ProfileMenu user={user} onHome={() => setLeaving('home')} onSignOut={() => setLeaving('sign-out')} />}
+      </TopBar>
 
       {sharing && <ShareDialog id={project.id} isShared={isShared} onChange={setIsShared} onClose={() => setSharing(false)} />}
 
@@ -299,7 +303,7 @@ export default function Sandbox({ user, project, start }) {
           <Group orientation="vertical" id="sandbox-code" {...codeRows}>
             <Panel id="editor" minSize="120px">
               <section className="flex h-full flex-col">
-                <h2 className="flex items-center gap-2 p-3">
+                <h2 className="flex items-center gap-2 border-b border-base-300 px-4 py-3">
                   <span className="truncate font-bold" title={openPath}>{openPath}</span>
                   {readOnly && <span className={`shrink-0 text-sm ${AMBER}`}>🔒 Read only</span>}
                 </h2>

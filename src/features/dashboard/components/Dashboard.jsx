@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Copy, Plus, Trash2 } from 'lucide-react'
+import { Copy, GitFork, Link, Plus, Trash2 } from 'lucide-react'
+import TopBar from '@/components/TopBar'
 import { STARTER, hasDraft, createProject, deleteProject, forkProject, listProjects } from '@/features/projects'
-import { goToProject, projectURL } from '@/utils/navigation'
-import { SignIn, signOut } from '@/features/auth'
+import { goHome, goToProject, projectURL } from '@/utils/navigation'
+import { ProfileMenu, SignIn } from '@/features/auth'
 
 const UNITS = [['day', 86400], ['hour', 3600], ['minute', 60]]
 
@@ -49,46 +50,49 @@ export default function Dashboard({ user }) {
   }
 
   return (
-    <div className="h-full overflow-auto">
-      <header className="flex items-center gap-3 border-b border-base-300 p-3">
-        <span className="flex-1 text-lg font-bold">React Native Sandbox</span>
-        <img src={user.user_metadata.avatar_url} alt="" className="size-8 rounded-full" />
-        <span>{user.user_metadata.user_name}</span>
-        <button className="btn btn-sm" onClick={signOut}>Sign out</button>
-      </header>
+    <div className="flex min-h-full flex-col bg-base-200">
+      <TopBar onHome={goHome}>
+        <div className="flex-1" />
+        <ProfileMenu user={user} />
+      </TopBar>
 
-      <main className="mx-auto max-w-4xl p-6">
-        <div className="mb-6 flex items-center justify-between">
-          <h1 className="text-2xl font-bold">My projects</h1>
-          <button className="btn btn-neutral" disabled={busy} onClick={create}><Plus size={18} /> New project</button>
+      <main className="mx-auto w-full max-w-5xl px-6 py-10">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+          <h1 className="text-3xl font-bold">My projects</h1>
+          <button className="btn btn-primary" disabled={busy} onClick={create}><Plus size={18} aria-hidden="true" /> New project</button>
         </div>
 
-        {problem && <p role="alert" className="mb-4 text-red-700 dark:text-red-300">⚠️ {problem}</p>}
+        {problem && <p role="alert" className="mb-6 text-error">⚠️ {problem}</p>}
         {hasDraft() && (
-          <p className="mb-4 rounded bg-base-200 p-3">
+          <p className="mb-6 rounded-box border border-base-300 bg-base-100 p-4">
             💾 There's a project saved only in this browser. <a className="link font-bold" href="?try">Open it</a> to add it to your account.
           </p>
         )}
         {!projects && !problem && <p>Loading…</p>}
-        {projects?.length === 0 && <p>You don't have any projects yet. Click <b>New project</b> to start one.</p>}
+        {projects?.length === 0 && (
+          <p className="rounded-box border border-dashed border-muted p-12 text-center">
+            You don't have any projects yet. Click <b>New project</b> to start one.
+          </p>
+        )}
 
-        <ul className="divide-y divide-base-300">
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {projects?.map((project) => (
-            <li key={project.id} className="flex items-center gap-2 py-3">
-              <a className="min-w-0 flex-1 rounded p-1 hover:bg-base-200" href={projectURL(project.id)}>
+            <li key={project.id} className="flex flex-col rounded-box border border-base-300 bg-base-100 transition-colors hover:border-primary">
+              <a className="flex-1 rounded-box p-5" href={projectURL(project.id)}>
                 <span className="block truncate text-lg font-bold">{project.title}</span>
-                <span className="text-sm">
-                  Edited {timeAgo(project.updated_at)}
-                  {project.is_shared && ' · 🔗 Shared'}
-                  {project.forked_from && ' · 🍴 Forked'}
-                </span>
+                <span className="text-sm text-muted">Edited {timeAgo(project.updated_at)}</span>
               </a>
-              <button className="btn btn-ghost btn-square btn-sm" title="Make a copy" aria-label={`Copy ${project.title}`} disabled={busy} onClick={() => copy(project.id)}>
-                <Copy size={18} />
-              </button>
-              <button className="btn btn-ghost btn-square btn-sm" title="Delete" aria-label={`Delete ${project.title}`} disabled={busy} onClick={() => remove(project)}>
-                <Trash2 size={18} />
-              </button>
+              <div className="flex items-center gap-3 px-3 pb-3 pl-5 text-sm text-muted">
+                {project.is_shared && <span className="flex items-center gap-1"><Link size={14} aria-hidden="true" /> Shared</span>}
+                {project.forked_from && <span className="flex items-center gap-1"><GitFork size={14} aria-hidden="true" /> Forked</span>}
+                <div className="flex-1" />
+                <button className="btn btn-ghost btn-square btn-sm" title="Make a copy" aria-label={`Copy ${project.title}`} disabled={busy} onClick={() => copy(project.id)}>
+                  <Copy size={18} />
+                </button>
+                <button className="btn btn-ghost btn-square btn-sm" title="Delete" aria-label={`Delete ${project.title}`} disabled={busy} onClick={() => remove(project)}>
+                  <Trash2 size={18} />
+                </button>
+              </div>
             </li>
           ))}
         </ul>

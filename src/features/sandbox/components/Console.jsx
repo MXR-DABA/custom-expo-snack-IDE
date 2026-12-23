@@ -27,12 +27,12 @@ export default function Console({ logs, error, files, onClear, onShowError }) {
 
   return (
     <section aria-label="Console" className="flex h-full flex-col">
-      <div className="flex items-center justify-between bg-base-200 px-3 py-1">
+      <div className="flex items-center justify-between px-4 pt-2">
         <h2 className="font-bold">Console</h2>
         <button className="btn btn-ghost btn-xs" onClick={onClear}>Clear</button>
       </div>
 
-      <div ref={list} className="min-h-0 flex-1 overflow-auto px-3 py-2 font-mono text-sm">
+      <div ref={list} className="min-h-0 flex-1 overflow-auto px-4 py-2 font-mono text-sm">
         {logs.length === 0 && !error && <p>Use console.log() to print here.</p>}
 
         {logs.map((log) => (

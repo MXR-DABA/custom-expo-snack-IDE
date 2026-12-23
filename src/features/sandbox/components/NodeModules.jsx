@@ -34,7 +34,7 @@ function Row({ icon: Icon, name, open, active, disabled, title, onClick, childre
   return (
     <>
       <button
-        className={`flex w-full cursor-pointer items-center gap-1 rounded py-0.5 text-left disabled:cursor-default disabled:opacity-60 ${active ? 'bg-base-300 font-bold' : ''}`}
+        className={`flex w-full cursor-pointer items-center gap-1 rounded-field py-1 text-left disabled:cursor-default disabled:opacity-60 ${active ? 'bg-tint font-semibold' : 'hover:bg-base-200'}`}
         aria-expanded={open}
         disabled={disabled}
         title={title}
