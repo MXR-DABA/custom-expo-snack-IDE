@@ -48,8 +48,7 @@ function NameInput({ kind, start = '', siblings, onSave, onCancel }) {
 }
 
 export default function FileList({
-  files, folders, active, onOpen, onCreateFile, onCreateFolder, onRenameFile, onRenameFolder, onDeleteFile, onDeleteFolder,
-  fullView, onChangeView, projectFiles, installed, onView,
+  files, folders, active, canEdit, onOpen, onCreateFile, onCreateFolder, onRenameFile, onRenameFolder, onDeleteFile, onDeleteFolder, fullView, onChangeView, projectFiles, installed, onView,
 }) {
   // What's being typed: { action: 'new-file', folder }, { action: 'new-folder' },
   // { action: 'rename-file', path } or { action: 'rename-folder', folder }
@@ -90,7 +89,7 @@ export default function FileList({
           <FileCode2 size={16} className="shrink-0" />
           <span className="truncate">{name}</span>
         </button>
-        {path !== ENTRY && (
+        {canEdit && path !== ENTRY && (
           <>
             <IconButton label={`Rename ${name}`} icon={Pencil} onClick={() => setEditing({ action: 'rename-file', path })} />
             <IconButton label={`Delete ${name}`} icon={Trash2} onClick={() => onDeleteFile(path)} />
@@ -122,9 +121,13 @@ export default function FileList({
               <Folder size={16} className="shrink-0" />
               <span className="truncate">{folder}</span>
             </p>
-            <IconButton label={`New file in ${folder}`} icon={FilePlus2} onClick={() => setEditing({ action: 'new-file', folder })} />
-            <IconButton label={`Rename ${folder}`} icon={Pencil} onClick={() => setEditing({ action: 'rename-folder', folder })} />
-            <IconButton label={`Delete ${folder}`} icon={Trash2} onClick={() => onDeleteFolder(folder)} />
+            {canEdit && (
+              <>
+                <IconButton label={`New file in ${folder}`} icon={FilePlus2} onClick={() => setEditing({ action: 'new-file', folder })} />
+                <IconButton label={`Rename ${folder}`} icon={Pencil} onClick={() => setEditing({ action: 'rename-folder', folder })} />
+                <IconButton label={`Delete ${folder}`} icon={Trash2} onClick={() => onDeleteFolder(folder)} />
+              </>
+            )}
           </div>
         )}
         <div className="pl-4">{renderFilesIn(folder)}</div>
@@ -136,8 +139,12 @@ export default function FileList({
     <nav className="h-full overflow-auto bg-base-200 p-3">
       <div className="mb-2 flex items-center">
         <h2 className="flex-1 font-bold">Files</h2>
-        <IconButton label="New file" icon={FilePlus2} onClick={() => setEditing({ action: 'new-file', folder: '' })} />
-        <IconButton label="New folder" icon={FolderPlus} onClick={() => setEditing({ action: 'new-folder' })} />
+        {canEdit && (
+          <>
+            <IconButton label="New file" icon={FilePlus2} onClick={() => setEditing({ action: 'new-file', folder: '' })} />
+            <IconButton label="New folder" icon={FolderPlus} onClick={() => setEditing({ action: 'new-folder' })} />
+          </>
+        )}
       </div>
 
       <div className="join mb-2 flex">

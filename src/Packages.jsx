@@ -14,7 +14,7 @@ async function searchNpm(text, signal) {
   return objects.map(({ package: { name, version, description } }) => ({ name, version, description }))
 }
 
-export default function Packages({ packages, status, bestVersions, onAdd, onRemove }) {
+export default function Packages({ packages, status, bestVersions, canEdit, onAdd, onRemove }) {
   const [text, setText] = useState('')
   const [results, setResults] = useState(null) // null until npm answers
   const [failed, setFailed] = useState(false)
@@ -73,9 +73,11 @@ export default function Packages({ packages, status, bestVersions, onAdd, onRemo
           <span className="min-w-0 flex-1 truncate" title={name}>{name}</span>
           {!error && version && <span className={`text-sm ${GREEN}`}>✅ {version}</span>}
           {!error && !version && <span className={`text-sm ${AMBER}`}>⏳ Adding…</span>}
-          <button className="btn btn-ghost btn-square btn-xs" aria-label={`Remove ${name}`} onClick={() => onRemove(name)}>
-            <Trash2 size={15} />
-          </button>
+          {canEdit && (
+            <button className="btn btn-ghost btn-square btn-xs" aria-label={`Remove ${name}`} onClick={() => onRemove(name)}>
+              <Trash2 size={15} />
+            </button>
+          )}
         </div>
         {error && <p role="alert" className={`text-sm ${RED}`}>❌ Couldn't add this. It may not work in Expo Go.</p>}
       </li>
@@ -85,15 +87,17 @@ export default function Packages({ packages, status, bestVersions, onAdd, onRemo
   return (
     <section aria-label="Packages" className="flex h-full flex-col gap-2 bg-base-200 p-3">
       <h2 className="font-bold">Packages</h2>
-      <input
-        type="search"
-        className="input input-sm w-full shrink-0"
-        aria-label="Search npm packages"
-        placeholder="Search npm"
-        spellCheck={false}
-        value={text}
-        onChange={(event) => changeText(event.target.value)}
-      />
+      {canEdit && (
+        <input
+          type="search"
+          className="input input-sm w-full shrink-0"
+          aria-label="Search npm packages"
+          placeholder="Search npm"
+          spellCheck={false}
+          value={text}
+          onChange={(event) => changeText(event.target.value)}
+        />
+      )}
       <div className="min-h-0 overflow-auto">
         {query && (
           <>

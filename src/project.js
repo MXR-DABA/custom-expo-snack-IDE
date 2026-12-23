@@ -72,15 +72,24 @@ export function checkName(name, kind, siblings) {
 
 const STORAGE_KEY = import.meta.env.VITE_STORAGE_KEY ?? "my-rn-sandbox";
 
+// What a new project looks like.
+export const STARTER = {
+  title: "My app",
+  files: STARTER_FILES,
+  folders: STARTER_FOLDERS,
+  packages: {},
+};
+
+// People who aren't signed in get one project, saved in this browser.
 export function loadProject() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (saved?.files?.[ENTRY] !== undefined && Array.isArray(saved.folders))
-      return { packages: {}, ...saved };
+      return { ...STARTER, packages: {}, ...saved };
   } catch {
     // Nothing usable is saved, so use the starter project.
   }
-  return { files: STARTER_FILES, folders: STARTER_FOLDERS, packages: {} };
+  return STARTER;
 }
 
 export function saveProject(project) {
@@ -90,6 +99,18 @@ export function saveProject(project) {
     // This browser is blocking storage. The app still works until it's closed.
   }
 }
+
+export function clearDraft() {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Nothing was saved.
+  }
+}
+
+// True if this browser has a project with changes in it.
+export const hasDraft = () =>
+  JSON.stringify(loadProject().files) !== JSON.stringify(STARTER_FILES);
 
 // The files a real Expo project has besides the student's own. We build them from what's
 // installed, so students can see them. They can't be edited.
