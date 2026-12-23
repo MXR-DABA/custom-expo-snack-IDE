@@ -1,44 +1,4 @@
-import { createClient } from "@supabase/supabase-js";
-
-const url = import.meta.env.VITE_SUPABASE_URL;
-const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-
-// Without these settings, the app still works but only saves in the browser.
-export const supabase =
-  url && key ? createClient(url, key, { auth: { flowType: "pkce" } }) : null;
-
-const HOME = window.location.origin + window.location.pathname;
-export const projectURL = (id) => `${HOME}?p=${id}`;
-export const goHome = () => window.location.assign(HOME);
-export const goToProject = (id) => window.location.assign(projectURL(id));
-
-// ---------- Signing in ----------
-
-const RETURN_KEY = "sandbox-return-to";
-
-export async function signIn() {
-  sessionStorage.setItem(RETURN_KEY, window.location.search);
-  const { error } = await supabase.auth.signInWithOAuth({
-    provider: "github",
-    options: { redirectTo: HOME },
-  });
-  if (error) throw error;
-}
-
-// After GitHub sends someone back, return them to the page they signed in from.
-export function returnAfterSignIn() {
-  const search = sessionStorage.getItem(RETURN_KEY);
-  sessionStorage.removeItem(RETURN_KEY);
-  if (search && search !== window.location.search)
-    window.location.replace(HOME + search);
-}
-
-export async function signOut() {
-  await supabase.auth.signOut({ scope: "local" });
-  goHome();
-}
-
-// ---------- Projects ----------
+import { supabase } from '@/lib/supabase'
 
 async function check(request) {
   const { data, error } = await request;

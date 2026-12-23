@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Copy, Plus, Trash2 } from 'lucide-react'
-import { STARTER, hasDraft } from './project'
-import { createProject, deleteProject, forkProject, goToProject, listProjects, projectURL, signIn, signOut } from './supabase'
+import { STARTER, hasDraft, createProject, deleteProject, forkProject, listProjects } from '@/features/projects'
+import { goToProject, projectURL } from '@/utils/navigation'
+import { SignIn, signOut } from '@/features/auth'
 
 const UNITS = [['day', 86400], ['hour', 3600], ['minute', 60]]
 
@@ -10,22 +11,6 @@ function timeAgo(date) {
   const [unit, size] = UNITS.find(([, size]) => seconds >= size) ?? []
   if (!unit) return 'just now'
   return new Intl.RelativeTimeFormat('en', { numeric: 'auto' }).format(-Math.floor(seconds / size), unit)
-}
-
-function SignIn() {
-  const error = new URLSearchParams(window.location.search).get('error')
-  const [problem, setProblem] = useState(error ? "Signing in didn't finish. Try again." : null)
-  return (
-    <main className="grid h-full place-content-center gap-4 p-6 text-center">
-      <h1 className="text-3xl font-bold">React Native Sandbox</h1>
-      <p className="max-w-md">Build phone apps in your browser. Sign in to save your projects and share them.</p>
-      {problem && <p role="alert" className="text-red-700 dark:text-red-300">⚠️ {problem}</p>}
-      <button className="btn btn-neutral btn-lg" onClick={() => signIn().catch(() => setProblem("Couldn't reach the sign-in page."))}>
-        Sign in with GitHub
-      </button>
-      <a className="link" href="?try">Try it without an account</a>
-    </main>
-  )
 }
 
 export default function Dashboard({ user }) {

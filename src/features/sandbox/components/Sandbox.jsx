@@ -5,12 +5,12 @@ import Editor from './Editor'
 import FileList from './FileList'
 import Packages from './Packages'
 import Phone from './Phone'
-import ShareDialog from './ShareDialog'
-import { ENTRY, STARTER_FILES, STARTER_FOLDERS, clearDraft, makeProjectFiles, saveProject } from './project'
-import { createProject, forkProject, goHome, goToProject, projectURL, signIn, supabase } from './supabase'
-import { useAutosave } from './useAutosave'
-import { useSaved } from './useSaved'
-import { useSnack } from './useSnack'
+import { ShareDialog, ENTRY, STARTER_FILES, STARTER_FOLDERS, clearDraft, makeProjectFiles, saveProject, createProject, forkProject, useAutosave } from '@/features/projects'
+import { goHome, goToProject, projectURL } from '@/utils/navigation'
+import { signIn } from '@/features/auth'
+import { supabase } from '@/lib/supabase'
+import { useSaved } from '@/hooks/useSaved'
+import { useSnack } from '../hooks/useSnack'
 
 // A border you can drag. It also works with the arrow keys, and double-clicking resets it.
 function Border({ vertical }) {
@@ -37,7 +37,7 @@ const STATUS = {
 }
 
 // project is null when someone is trying the sandbox without an account.
-export default function App({ user, project, start }) {
+export default function Sandbox({ user, project, start }) {
   const canEdit = !project || project.isOwner
   const [title, setTitle] = useState(start.title)
   const [files, setFiles] = useState(start.files) // { 'components/Counter.js': 'its code', ... }

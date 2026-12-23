@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { projectURL, setShared } from './supabase'
+import { projectURL } from '@/utils/navigation'
+import { setShared } from '../api/projects'
 
 export default function ShareDialog({ id, isShared, onChange, onClose }) {
   const dialog = useRef(null)

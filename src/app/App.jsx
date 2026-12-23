@@ -1,9 +1,11 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
-import Dashboard from './Dashboard'
-import { loadProject } from './project'
-import { goHome, openProject, returnAfterSignIn, supabase } from './supabase'
+import { Dashboard } from '@/features/dashboard'
+import { loadProject, openProject } from '@/features/projects'
+import { goHome } from '@/utils/navigation'
+import { returnAfterSignIn } from '@/features/auth'
+import { supabase } from '@/lib/supabase'
 
-const App = lazy(() => import('./App')) // the editor is big, so load it only when it's needed
+const Sandbox = lazy(() => import('@/features/sandbox')) // the editor is big, so load it only when it's needed
 
 const params = new URLSearchParams(window.location.search)
 const projectId = params.get('p')
@@ -13,7 +15,7 @@ function Message({ children }) {
   return <p role="status" className="grid h-full place-items-center p-6 text-lg">{children}</p>
 }
 
-export default function Home() {
+export default function App() {
   const [user, setUser] = useState(supabase ? undefined : null) // undefined until we know, null when signed out
   const [project, setProject] = useState(undefined)
   const [failed, setFailed] = useState(false)
@@ -48,7 +50,7 @@ export default function Home() {
   if (projectId || trying)
     return (
       <Suspense fallback={<Message>Loading…</Message>}>
-        <App user={user} project={project ?? null} start={project ? { title: project.title, ...project.content } : loadProject()} />
+        <Sandbox user={user} project={project ?? null} start={project ? { title: project.title, ...project.content } : loadProject()} />
       </Suspense>
     )
 

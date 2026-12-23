@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { FileCode2, FilePlus2, Folder, FolderPlus, Pencil, Trash2 } from 'lucide-react'
 import NodeModules from './NodeModules'
-import { ENTRY, checkName } from './project'
+import { ENTRY, checkName } from '@/features/projects'
 
 const nameOf = (path) => path.split('/').pop()
 const folderOf = (path) => (path.includes('/') ? path.split('/')[0] : '')

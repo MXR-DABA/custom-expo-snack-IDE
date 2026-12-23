@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { saveProjectOnline } from "./supabase";
+import { saveProjectOnline } from '../api/projects'
 
 const TOO_BIG = "23514"; // the database's code for breaking a size rule
 

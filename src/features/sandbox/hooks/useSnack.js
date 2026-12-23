@@ -1,3 +1,4 @@
+import { PLAYER_ORIGIN } from '@/config/env'
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Snack, getPreloadedModules } from "snack-sdk";
 
@@ -5,7 +6,7 @@ import { Snack, getPreloadedModules } from "snack-sdk";
 export const SDK_VERSION = "58.0.0";
 
 // Our own copy of Expo's preview, from public/player.
-const PLAYER_URL = `${window.location.origin}/player/%%SDK_VERSION%%`;
+const PLAYER_URL = `${PLAYER_ORIGIN}/player/%%SDK_VERSION%%`;
 
 const MAX_LOGS = 200;
 

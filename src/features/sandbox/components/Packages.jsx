@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Trash2 } from 'lucide-react'
 import { isModulePreloaded } from 'snack-sdk'
-import { SDK_VERSION } from './useSnack'
+import { SDK_VERSION } from '../hooks/useSnack'
 
 const GREEN = 'text-green-700 dark:text-green-300'
 const AMBER = 'text-amber-700 dark:text-amber-300'

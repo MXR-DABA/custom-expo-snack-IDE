@@ -1,3 +1,5 @@
+import { STORAGE_KEY } from '@/config/env'
+
 // App.js is where every project starts, so it can't be renamed or deleted.
 export const ENTRY = "App.js";
 
@@ -69,8 +71,6 @@ export function checkName(name, kind, siblings) {
     return "That name is already used here.";
   return null;
 }
-
-const STORAGE_KEY = import.meta.env.VITE_STORAGE_KEY ?? "my-rn-sandbox";
 
 // What a new project looks like.
 export const STARTER = {
