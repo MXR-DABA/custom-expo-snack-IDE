@@ -1,0 +1,60 @@
+name: Deploy to production
+
+on:
+  push:
+    branches: [prod]
+  workflow_dispatch: # adds a "Run workflow" button on GitHub
+
+permissions:
+  contents: read
+
+# Never run two deploys at once.
+concurrency:
+  group: deploy-production
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+      VITE_PLAYER_ORIGIN: ${{ secrets.VITE_PLAYER_ORIGIN }}
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install packages
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Check the build
+        run: |
+          for name in VITE_SUPABASE_URL VITE_SUPABASE_PUBLISHABLE_KEY VITE_PLAYER_ORIGIN; do
+            if [ -z "${!name}" ] || ! grep -rqF -- "${!name}" dist/assets; then
+              echo "::error::$name is missing from the build."
+              exit 1
+            fi
+          done
+          if [ ! -f dist/player/58/index.html ]; then
+            echo "::error::The phone preview is missing from the build."
+            exit 1
+          fi
+
+      - name: Upload to HostGator
+        uses: SamKirkland/FTP-Deploy-Action@3a9c65ae0fc12ac924ccef8afc26941cc43aad0b # v4.4.0
+        with:
+          server: ${{ secrets.FTP_HOST }}
+          username: ${{ secrets.FTP_USER }}
+          password: ${{ secrets.FTP_PASS }}
+          protocol: ftps
+          local-dir: dist/
+          server-dir: ./
