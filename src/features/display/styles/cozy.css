@@ -2,6 +2,7 @@
 @import "@fontsource-variable/fira-code";
 @import "@fontsource-variable/nunito";
 
+
 @plugin "daisyui/theme" {
   name: "cozy-light";
   color-scheme: light;
