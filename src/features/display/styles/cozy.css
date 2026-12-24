@@ -1,0 +1,107 @@
+/* Cozy: warm paper and rounded cards. */
+@import "@fontsource-variable/fira-code";
+@import "@fontsource-variable/nunito";
+
+@plugin "daisyui/theme" {
+  name: "cozy-light";
+  color-scheme: light;
+  --color-base-100: #fdf8ef;
+  --color-base-200: #f1e5d3;
+  --color-base-300: #dfcfb6;
+  --color-base-content: #3d2c22;
+  --color-primary: #a3452a;
+  --color-primary-content: #fff8ee;
+  --color-secondary: #963757;
+  --color-secondary-content: #fff8ee;
+  --color-accent: #a3452a;
+  --color-accent-content: #fff8ee;
+  --color-neutral: #3d2c22;
+  --color-neutral-content: #fdf8ef;
+  --color-info: #8a4a12;
+  --color-info-content: #fff8ee;
+  --color-success: #4c611e;
+  --color-success-content: #fff8ee;
+  --color-warning: #7f4a00;
+  --color-warning-content: #fff8ee;
+  --color-error: #a32020;
+  --color-error-content: #fff8ee;
+  --radius-selector: 1rem;
+  --radius-field: 0.875rem;
+  --radius-box: 1.25rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+  --muted: #6f5848;
+  --tint: #f5dfc9;
+  --code-keyword: #963757;
+  --code-string: #4c611e;
+  --code-name: #8a4a12;
+  --code-comment: #76604f;
+  --color-red-700: #a32020;
+  --color-amber-700: #7f4a00;
+  --color-green-700: #4c611e;
+}
+
+@plugin "daisyui/theme" {
+  name: "cozy-dark";
+  color-scheme: dark;
+  --color-base-100: #2e231f;
+  --color-base-200: #211815;
+  --color-base-300: #4b3b33;
+  --color-base-content: #f4e6d6;
+  --color-primary: #f0a878;
+  --color-primary-content: #2d160a;
+  --color-secondary: #f2a0b5;
+  --color-secondary-content: #2d160a;
+  --color-accent: #f0a878;
+  --color-accent-content: #2d160a;
+  --color-neutral: #f4e6d6;
+  --color-neutral-content: #2e231f;
+  --color-info: #f5c07a;
+  --color-info-content: #2d160a;
+  --color-success: #c5d38a;
+  --color-success-content: #2d160a;
+  --color-warning: #f0c674;
+  --color-warning-content: #2d160a;
+  --color-error: #ffa79c;
+  --color-error-content: #2d160a;
+  --radius-selector: 1rem;
+  --radius-field: 0.875rem;
+  --radius-box: 1.25rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+  --muted: #cbb5a3;
+  --tint: #4a3329;
+  --code-keyword: #f2a0b5;
+  --code-string: #c5d38a;
+  --code-name: #f5c07a;
+  --code-comment: #c0a896;
+  --color-red-300: #ffa79c;
+  --color-amber-300: #f0c674;
+  --color-green-300: #c5d38a;
+}
+
+[data-style="cozy"] {
+  --style-font: "Nunito Variable", system-ui, sans-serif;
+  --style-code-font: "Fira Code Variable", ui-monospace, monospace;
+  --radius-selector: 1rem;
+  --radius-field: 0.875rem;
+  --radius-box: 1.25rem;
+}
+
+/* Each panel is a card with a soft shadow. */
+[data-style="cozy"] #sandbox-columns {
+  --gap: 1rem;
+}
+[data-style="cozy"] :is(#files, #packages, #editor, #console, #phone) {
+  box-shadow: 0 3px 14px rgb(60 35 10 / 12%);
+}
+/* Shadows disappear in black and white, so use a line. */
+[data-style="cozy"][data-theme^="contrast"] :is(#files, #packages, #editor, #console, #phone) {
+  border: 1px solid var(--color-base-300) !important;
+}

@@ -1,5 +1,6 @@
 // Every display choice. The first one in each list is where people start.
 export const OPTIONS = {
+  style: { neutral: 'Neutral', hacker: 'Hacker', cozy: 'Cozy' },
   mode: { auto: "Match computer", light: "Light", dark: "Dark" },
   color: { color: "Color", bw: "Black and white" },
   font: {

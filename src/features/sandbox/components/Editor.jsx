@@ -35,8 +35,9 @@ function cssColor(name) {
 }
 
 // Gives the editor the same colors as the rest of the app. They're all in index.css.
-function matchTheme({ dark, color }) {
+function matchTheme({ dark, color, style }) {
   const plain = color === 'bw'
+  const plainBrackets = plain || style !== 'neutral'
   const words = cssColor('--color-base-content')
   const text = (token, color, fontStyle) => ({ token, foreground: cssColor(color).slice(1), fontStyle })
   monaco.editor.defineTheme('sandbox', {
@@ -60,9 +61,9 @@ function matchTheme({ dark, color }) {
       'editorCursor.foreground': cssColor('--color-primary'),
       'editorLineNumber.foreground': cssColor('--muted'),
       'editorLineNumber.activeForeground': words,
-      // In black and white, brackets and error lines lose their colors too.
+      // Monaco's own bracket colors only suit the Neutral style.
       ...(plain && { 'editorError.foreground': words, 'editorBracketMatch.border': words }),
-      ...(plain && Object.fromEntries([1, 2, 3, 4, 5, 6].map((n) => [`editorBracketHighlight.foreground${n}`, words]))),
+      ...(plainBrackets && Object.fromEntries([1, 2, 3, 4, 5, 6].map((n) => [`editorBracketHighlight.foreground${n}`, words]))),
     },
   })
   monaco.editor.setTheme('sandbox')

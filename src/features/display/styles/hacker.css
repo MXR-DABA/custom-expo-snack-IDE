@@ -1,0 +1,111 @@
+/* Hacker: a green terminal. */
+@import "@fontsource-variable/jetbrains-mono";
+
+@plugin "daisyui/theme" {
+  name: "hacker-light";
+  color-scheme: light;
+  --color-base-100: #f6fbf4;
+  --color-base-200: #e4efe2;
+  --color-base-300: #a9c6a8;
+  --color-base-content: #0e2b16;
+  --color-primary: #0b6b2e;
+  --color-primary-content: #f6fbf4;
+  --color-secondary: #7a4b00;
+  --color-secondary-content: #f6fbf4;
+  --color-accent: #0b6b2e;
+  --color-accent-content: #f6fbf4;
+  --color-neutral: #0e2b16;
+  --color-neutral-content: #f6fbf4;
+  --color-info: #005e6b;
+  --color-info-content: #f6fbf4;
+  --color-success: #0b6b2e;
+  --color-success-content: #f6fbf4;
+  --color-warning: #7a4b00;
+  --color-warning-content: #f6fbf4;
+  --color-error: #a11f12;
+  --color-error-content: #f6fbf4;
+  --radius-selector: 0.125rem;
+  --radius-field: 0.125rem;
+  --radius-box: 0.25rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+  --muted: #3c5c44;
+  --tint: #d2e8d1;
+  --code-keyword: #0b6b2e;
+  --code-string: #7a4b00;
+  --code-name: #005e6b;
+  --code-comment: #4b6b52;
+  --color-red-700: #a11f12;
+  --color-amber-700: #7a4b00;
+  --color-green-700: #0b6b2e;
+}
+
+@plugin "daisyui/theme" {
+  name: "hacker-dark";
+  color-scheme: dark;
+  --color-base-100: #0b110d;
+  --color-base-200: #050806;
+  --color-base-300: #24402d;
+  --color-base-content: #c4f2ce;
+  --color-primary: #3df07a;
+  --color-primary-content: #04140a;
+  --color-secondary: #f2d06b;
+  --color-secondary-content: #04140a;
+  --color-accent: #3df07a;
+  --color-accent-content: #04140a;
+  --color-neutral: #c4f2ce;
+  --color-neutral-content: #0b110d;
+  --color-info: #6fe3e8;
+  --color-info-content: #04140a;
+  --color-success: #3df07a;
+  --color-success-content: #04140a;
+  --color-warning: #f2d06b;
+  --color-warning-content: #04140a;
+  --color-error: #ff9a8f;
+  --color-error-content: #04140a;
+  --radius-selector: 0.125rem;
+  --radius-field: 0.125rem;
+  --radius-box: 0.25rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+  --muted: #86bd94;
+  --tint: #143020;
+  --code-keyword: #3df07a;
+  --code-string: #f2d06b;
+  --code-name: #6fe3e8;
+  --code-comment: #86bd94;
+  --color-red-300: #ff9a8f;
+  --color-amber-300: #f2d06b;
+  --color-green-300: #3df07a;
+}
+
+[data-style="hacker"] {
+  --style-font: "JetBrains Mono Variable", ui-monospace, monospace;
+  --style-code-font: "JetBrains Mono Variable", ui-monospace, monospace;
+  --radius-selector: 0.125rem;
+  --radius-field: 0.125rem;
+  --radius-box: 0.25rem;
+}
+
+/* Each panel is its own box, with a small gap between them. */
+[data-style="hacker"] #sandbox-columns {
+  --gap: 0.5rem;
+}
+[data-style="hacker"] :is(#files, #packages, #editor, #console, #phone) {
+  border: 1px solid var(--color-base-300) !important;
+}
+
+/* Titles look like a terminal prompt: "> files" */
+[data-style="hacker"] :is(#files, #packages, #console) h2 {
+  text-transform: lowercase;
+}
+[data-style="hacker"] :is(#files, #packages, #console) h2::before {
+  content: "> " / "";
+  color: var(--color-primary);
+}

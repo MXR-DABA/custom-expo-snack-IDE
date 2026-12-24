@@ -3,7 +3,7 @@ import { DEFAULTS, OPTIONS, SIZES } from '../utils/options'
 import { changeDisplay, useDisplay } from '../utils/store'
 
 const FONTS = {
-  standard: 'Geist Variable',
+  standard: 'var(--style-font, "Geist Variable")',
   atkinson: 'Atkinson Hyperlegible',
   lexend: 'Lexend Variable',
   dyslexic: 'OpenDyslexic',
@@ -31,7 +31,7 @@ function Choices({ title, name, value, fonts }) {
 
 export default function DisplayDialog({ onClose }) {
   const dialog = useRef(null)
-  const { size, mode, color, font } = useDisplay()
+  const { size, style, mode, color, font } = useDisplay()
 
   useEffect(() => {
     dialog.current.showModal()
@@ -60,6 +60,7 @@ export default function DisplayDialog({ onClose }) {
           </div>
         </div>
 
+        <Choices title="Style" name="style" value={style} />
         <Choices title="Light or dark" name="mode" value={mode} />
         <Choices title="Color" name="color" value={color} />
         <Choices title="Font" name="font" value={font} fonts={FONTS} />

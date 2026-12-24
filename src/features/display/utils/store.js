@@ -25,25 +25,23 @@ try {
 function remember() {
   try {
     localStorage.setItem(KEY, JSON.stringify({ settings, unsavedFor }));
-    if (settings.mode === "auto") localStorage.removeItem(THEME_KEY);
-    else localStorage.setItem(THEME_KEY, current.theme);
+    localStorage.setItem(THEME_KEY, `${current.colors}-${settings.mode}`);
   } catch {
     // This browser is blocking storage, so the settings last until the page closes.
   }
 }
 
-// Puts the settings on the page. The colors and fonts themselves are in index.css.
+// Puts the settings on the page. The colors and fonts are in index.css and the styles folder.
 function show() {
   const dark =
     settings.mode === "auto" ? DARK.matches : settings.mode === "dark";
-  const theme = `${settings.color === "bw" ? "contrast" : "neutral"}-${
-    dark ? "dark" : "light"
-  }`;
+  const colors = settings.color === 'bw' ? 'contrast' : settings.style
   const page = document.documentElement;
-  page.dataset.theme = theme;
+  page.dataset.theme = `${colors}-${dark ? 'dark' : 'light'}`
+  page.dataset.style = settings.style;
   page.dataset.font = settings.font;
   page.style.fontSize = `${settings.size}%`;
-  return { ...settings, dark, theme };
+  return { ...settings, dark, colors };
 }
 
 let current = show();
