@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
 import { Dashboard } from '@/features/dashboard'
+import { syncDisplay } from '@/features/display'
 import { loadProject, openProject } from '@/features/projects'
 import { goHome } from '@/utils/navigation'
 import { ProfileMenu, returnAfterSignIn } from '@/features/auth'
@@ -24,6 +25,7 @@ export default function App() {
   useEffect(() => {
     supabase?.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null)
+      if (session) syncDisplay(session.user.id)
       returnAfterSignIn()
     })
   }, [])

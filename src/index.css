@@ -1,12 +1,19 @@
 @import "tailwindcss";
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
+@import "@fontsource/atkinson-hyperlegible/400.css";
+@import "@fontsource/atkinson-hyperlegible/700.css";
+@import "@fontsource/atkinson-hyperlegible-mono/400.css";
+@import "@fontsource/atkinson-hyperlegible-mono/700.css";
+@import "@fontsource-variable/lexend";
+@import "@fontsource/opendyslexic/400.css";
+@import "@fontsource/opendyslexic/700.css";
 @plugin "daisyui" {
   themes: false;
 }
 
 /* Every color in the app is set here, including the code editor's.
-   For now the computer's own setting picks light or dark. */
+   features/display picks which theme to use. */
 @plugin "daisyui/theme" {
   name: "neutral-light";
   default: true;
@@ -87,9 +94,113 @@
   --code-comment: #9ba4b3;
 }
 
+/* Black and white, for the strongest contrast. */
+@plugin "daisyui/theme" {
+  name: "contrast-light";
+  color-scheme: light;
+  --color-base-100: #ffffff;
+  --color-base-200: #ffffff;
+  --color-base-300: #000000;
+  --color-base-content: #000000;
+  --color-primary: #000000;
+  --color-primary-content: #ffffff;
+  --color-secondary: #000000;
+  --color-secondary-content: #ffffff;
+  --color-accent: #000000;
+  --color-accent-content: #ffffff;
+  --color-neutral: #000000;
+  --color-neutral-content: #ffffff;
+  --color-info: #000000;
+  --color-info-content: #ffffff;
+  --color-success: #000000;
+  --color-success-content: #ffffff;
+  --color-warning: #000000;
+  --color-warning-content: #ffffff;
+  --color-error: #000000;
+  --color-error-content: #ffffff;
+  --radius-selector: 1rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+  --muted: #000000;
+  --tint: #e6e6e6;
+  --code-keyword: #000000;
+  --code-string: #000000;
+  --code-name: #000000;
+  --code-comment: #000000;
+  --color-red-700: #000000;
+  --color-amber-700: #000000;
+  --color-green-700: #000000;
+}
+
+@plugin "daisyui/theme" {
+  name: "contrast-dark";
+  color-scheme: dark;
+  --color-base-100: #000000;
+  --color-base-200: #000000;
+  --color-base-300: #ffffff;
+  --color-base-content: #ffffff;
+  --color-primary: #ffffff;
+  --color-primary-content: #000000;
+  --color-secondary: #ffffff;
+  --color-secondary-content: #000000;
+  --color-accent: #ffffff;
+  --color-accent-content: #000000;
+  --color-neutral: #ffffff;
+  --color-neutral-content: #000000;
+  --color-info: #ffffff;
+  --color-info-content: #000000;
+  --color-success: #ffffff;
+  --color-success-content: #000000;
+  --color-warning: #ffffff;
+  --color-warning-content: #000000;
+  --color-error: #ffffff;
+  --color-error-content: #000000;
+  --radius-selector: 1rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+  --muted: #ffffff;
+  --tint: #2b2b2b;
+  --code-keyword: #ffffff;
+  --code-string: #ffffff;
+  --code-name: #ffffff;
+  --code-comment: #ffffff;
+  --color-red-300: #ffffff;
+  --color-amber-300: #ffffff;
+  --color-green-300: #ffffff;
+}
+
+/* Fonts. Code needs letters that are all the same width, so only Atkinson changes it. */
+:root {
+  --ui-font: "Geist Variable", system-ui, sans-serif;
+  --code-font: "Geist Mono Variable", ui-monospace, monospace;
+}
+[data-font="atkinson"] {
+  --ui-font: "Atkinson Hyperlegible", sans-serif;
+  --code-font: "Atkinson Hyperlegible Mono", monospace;
+}
+[data-font="lexend"] {
+  --ui-font: "Lexend Variable", sans-serif;
+}
+[data-font="dyslexic"] {
+  --ui-font: "OpenDyslexic", sans-serif;
+}
+
+/* Makes Tailwind's "dark:" follow the picked theme, not the computer. */
+@custom-variant dark (&:where([data-theme$="dark"], [data-theme$="dark"] *));
+
 @theme inline {
-  --font-sans: "Geist Variable", system-ui, sans-serif;
-  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --font-sans: var(--ui-font);
+  --font-mono: var(--code-font);
   --color-muted: var(--muted);
   --color-tint: var(--tint);
 }
@@ -101,4 +212,26 @@ html, body, #root {
 :focus-visible {
   outline: 3px solid var(--color-primary);
   outline-offset: 2px;
+}
+
+/* Icons grow with the text. */
+.lucide {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* When there isn't room for three columns, show only the picked panel. */
+[data-only] [data-separator],
+[data-only] [data-panel] {
+  display: none !important;
+}
+[data-only="files"] :is(#left, #files),
+[data-only="packages"] :is(#left, #packages),
+[data-only="code"] :is(#code, #editor),
+[data-only="console"] :is(#code, #console),
+[data-only="phone"] #phone {
+  display: flex !important;
+  flex: 1 1 100% !important;
+  max-width: none !important;
+  max-height: none !important;
 }

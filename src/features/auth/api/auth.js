@@ -1,3 +1,4 @@
+import { forgetDisplay } from '@/features/display'
 import { supabase } from '@/lib/supabase'
 import { HOME, goHome } from '@/utils/navigation'
 
@@ -21,6 +22,7 @@ export function returnAfterSignIn() {
 }
 
 export async function signOut() {
+  await forgetDisplay()
   await supabase.auth.signOut({ scope: "local" });
   goHome();
 }

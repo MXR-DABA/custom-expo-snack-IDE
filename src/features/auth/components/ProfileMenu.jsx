@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { ChevronDown, FolderOpen, House, LogIn, LogOut, User } from 'lucide-react'
+import { ChevronDown, Contrast, FolderOpen, House, LogIn, LogOut, User } from 'lucide-react'
 import Menu, { MenuItem } from '@/components/Menu'
+import { DisplayDialog } from '@/features/display'
 import { goHome } from '@/utils/navigation'
 import { signIn, signOut } from '../api/auth'
 
@@ -20,25 +21,32 @@ function Avatar({ name, picture }) {
 export default function ProfileMenu({ user, onHome = goHome, onSignOut = signOut }) {
   const name = user?.user_metadata.user_name
   const picture = user?.user_metadata.avatar_url
+  const [showDisplay, setShowDisplay] = useState(false)
+  const displayItem = <MenuItem icon={Contrast} onClick={() => setShowDisplay(true)}>Display</MenuItem>
 
   return (
-    <Menu
-      label="Your menu"
-      className="flex h-11 cursor-pointer items-center gap-1 rounded-field px-1"
-      button={<><Avatar name={name} picture={picture} /><ChevronDown size={16} aria-hidden="true" /></>}
-    >
-      {user ? (
-        <>
-          <p className="flex items-center gap-3 px-3 pt-1 pb-3 font-bold"><Avatar name={name} picture={picture} />{name}</p>
-          <MenuItem icon={FolderOpen} onClick={onHome}>My projects</MenuItem>
-          <MenuItem icon={LogOut} onClick={onSignOut}>Sign out</MenuItem>
-        </>
-      ) : (
-        <>
-          <MenuItem icon={House} onClick={onHome}>Home</MenuItem>
-          <MenuItem icon={LogIn} onClick={() => signIn().catch(() => window.alert("Couldn't reach the sign-in page."))}>Sign in with GitHub</MenuItem>
-        </>
-      )}
-    </Menu>
+    <div>
+      <Menu
+        label="Your menu"
+        className="flex h-11 cursor-pointer items-center gap-1 rounded-field px-1"
+        button={<><Avatar name={name} picture={picture} /><ChevronDown size={16} aria-hidden="true" /></>}
+      >
+        {user ? (
+          <>
+            <p className="flex items-center gap-3 px-3 pt-1 pb-3 font-bold"><Avatar name={name} picture={picture} />{name}</p>
+            <MenuItem icon={FolderOpen} onClick={onHome}>My projects</MenuItem>
+            {displayItem}
+            <MenuItem icon={LogOut} onClick={onSignOut}>Sign out</MenuItem>
+          </>
+        ) : (
+          <>
+            <MenuItem icon={House} onClick={onHome}>Home</MenuItem>
+            {displayItem}
+            <MenuItem icon={LogIn} onClick={() => signIn().catch(() => window.alert("Couldn't reach the sign-in page."))}>Sign in with GitHub</MenuItem>
+          </>
+        )}
+      </Menu>
+      {showDisplay && <DisplayDialog onClose={() => setShowDisplay(false)} />}
+    </div>
   )
 }

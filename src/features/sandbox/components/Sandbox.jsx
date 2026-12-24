@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { GitFork, PanelLeft, Share2 } from 'lucide-react'
 import { Group, Panel, Separator, useDefaultLayout } from 'react-resizable-panels'
 import Menu from '@/components/Menu'
+import Tabs from '@/components/Tabs'
 import TopBar from '@/components/TopBar'
 import Console from './Console'
 import Editor from './Editor'
@@ -13,6 +14,7 @@ import { goHome, goToProject, projectURL } from '@/utils/navigation'
 import { ProfileMenu, signIn, signOut } from '@/features/auth'
 import { supabase } from '@/lib/supabase'
 import { useSaved } from '@/hooks/useSaved'
+import { useCompact } from '../hooks/useCompact'
 import { useSnack } from '../hooks/useSnack'
 
 // A border you can drag. It also works with the arrow keys, and double-clicking resets it.
@@ -53,6 +55,8 @@ export default function Sandbox({ user, project, start }) {
   const [showFiles, setShowFiles] = useSaved('sandbox-show-files', true)
   const [showPackages, setShowPackages] = useSaved('sandbox-show-packages', true)
   const [fullView, setFullView] = useSaved('sandbox-full-view', false)
+  const compact = useCompact() // no room for three columns? Then index.css shows only the picked panel
+  const [view, setView] = useState('code') // the picked panel. The others keep running.
   const [isShared, setIsShared] = useState(Boolean(project?.isShared))
   const [sharing, setSharing] = useState(false) // is the share box open?
   const [leaving, setLeaving] = useState(null) // 'home' or 'sign-out', once everything is saved
@@ -78,9 +82,10 @@ export default function Sandbox({ user, project, start }) {
   }, [leaving, saveStatus])
 
   // Remember where the borders were dragged, separately for each set of open panels.
-  const showLeft = showFiles || showPackages
+  const leftPanels = ['files', 'packages'].filter((id) => compact || (id === 'files' ? showFiles : showPackages))
+  const showLeft = leftPanels.length > 0
   const columns = useDefaultLayout({ id: 'sandbox-columns', panelIds: showLeft ? ['left', 'code', 'phone'] : ['code', 'phone'] })
-  const leftRows = useDefaultLayout({ id: 'sandbox-left', panelIds: ['files', 'packages'].filter((id) => (id === 'files' ? showFiles : showPackages)) })
+  const leftRows = useDefaultLayout({ id: 'sandbox-left', panelIds: leftPanels })
   const codeRows = useDefaultLayout({ id: 'sandbox-code', panelIds: ['editor', 'console'] })
 
   const { installed } = snack
@@ -128,11 +133,13 @@ export default function Sandbox({ user, project, start }) {
   const signInHere = () => run(signIn, "Couldn't reach the sign-in page.")
 
   function openFile(path) {
+    setView('code')
     setViewing(null)
     setActive(path)
   }
 
   function viewFile(path, code) {
+    setView('code')
     setViewing({ path, code })
   }
 
@@ -210,7 +217,7 @@ export default function Sandbox({ user, project, start }) {
 
   return (
     <div className="flex h-full flex-col">
-      <TopBar onHome={() => setLeaving('home')}>
+      <TopBar small={compact} onHome={() => setLeaving('home')}>
         <input
           className="input input-ghost field-sizing-content w-auto max-w-72 min-w-24 text-lg font-semibold"
           aria-label="Project name"
@@ -219,7 +226,7 @@ export default function Sandbox({ user, project, start }) {
           value={title}
           onChange={(event) => setTitle(event.target.value)}
         />
-        <div className="min-w-48 flex-1 truncate">
+        <div className={`flex-1 truncate ${compact ? 'min-w-32' : 'min-w-48'}`}>
           <span role="status" className={`font-medium ${problem ? RED : statusColor}`}>{problem ? `❌ ${problem}` : statusText}</span>
           {project && !project.isOwner && <span> · by {project.owner}</span>}
           {project?.forkedFrom && (
@@ -227,7 +234,7 @@ export default function Sandbox({ user, project, start }) {
           )}
         </div>
         {canEdit && <button className="btn btn-ghost" onClick={startOver}>Start over</button>}
-        <Menu className="btn border-muted bg-base-100" button={<><PanelLeft size={18} aria-hidden="true" /> Panels</>}>
+        {!compact && <Menu className="btn border-muted bg-base-100" button={<><PanelLeft size={18} aria-hidden="true" /> Panels</>}>
           <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-field px-3 hover:bg-tint">
             <input type="checkbox" className="checkbox checkbox-primary checkbox-sm" checked={showFiles} onChange={() => setShowFiles(!showFiles)} />
             Files
@@ -236,7 +243,7 @@ export default function Sandbox({ user, project, start }) {
             <input type="checkbox" className="checkbox checkbox-primary checkbox-sm" checked={showPackages} onChange={() => setShowPackages(!showPackages)} />
             Packages
           </label>
-        </Menu>
+        </Menu>}
         {project?.isOwner && <button className="btn btn-primary" onClick={() => setSharing(true)}><Share2 size={18} aria-hidden="true" /> Share</button>}
         {project && !project.isOwner && (
           <button className="btn btn-primary" disabled={working} onClick={user ? fork : signInHere}>
@@ -253,12 +260,22 @@ export default function Sandbox({ user, project, start }) {
 
       {sharing && <ShareDialog id={project.id} isShared={isShared} onChange={setIsShared} onClose={() => setSharing(false)} />}
 
-      <Group className="min-h-0 flex-1" id="sandbox-columns" {...columns}>
+      {compact && (
+        <div className="border-b border-base-300 bg-base-100 p-2">
+          <Tabs
+            options={{ files: 'Files', code: 'Code', phone: 'Phone', console: snack.error ? 'Console ❌' : 'Console', packages: 'Packages' }}
+            value={view}
+            onChange={setView}
+          />
+        </div>
+      )}
+
+      <Group className="min-h-0 flex-1" id="sandbox-columns" data-only={compact ? view : undefined} {...columns}>
         {showLeft && (
           <>
             <Panel id="left" defaultSize="240px" minSize="190px" maxSize="40%" groupResizeBehavior="preserve-pixel-size">
               <Group orientation="vertical" id="sandbox-left" {...leftRows}>
-                {showFiles && (
+                {leftPanels.includes('files') && (
                   <Panel id="files" minSize="120px">
                     <FileList
                       files={files}
@@ -280,9 +297,9 @@ export default function Sandbox({ user, project, start }) {
                     />
                   </Panel>
                 )}
-                {showFiles && showPackages && <Border />}
-                {showPackages && (
-                  <Panel id="packages" defaultSize={showFiles ? '33.33vh' : '100%'} minSize="120px">
+                {leftPanels.length === 2 && <Border />}
+                {leftPanels.includes('packages') && (
+                  <Panel id="packages" defaultSize={leftPanels.length === 2 ? '33.33vh' : '100%'} minSize="120px">
                     <Packages
                       packages={packages}
                       status={snack.packageStatus}

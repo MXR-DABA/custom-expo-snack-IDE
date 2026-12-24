@@ -75,7 +75,7 @@ export default function Dashboard({ user }) {
           </p>
         )}
 
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-4">
           {projects?.map((project) => (
             <li key={project.id} className="flex flex-col rounded-box border border-base-300 bg-base-100 transition-colors hover:border-primary">
               <a className="flex-1 rounded-box p-5" href={projectURL(project.id)}>
